@@ -1,0 +1,16 @@
+{"song": "vbp", "channels": [1, 2], "relative_db": 0, "sensitivity": 0.5, "emitted": 2, "overlap": 1889, "harmony_hits": 1676, "both_hits": 1536, "line_f1": 0.8691}
+{"song": "vbp", "channels": [1, 2], "relative_db": -6, "sensitivity": 0.5, "emitted": 2, "overlap": 1889, "harmony_hits": 1646, "both_hits": 1522, "line_f1": 0.8676}
+{"song": "vbp", "channels": [1, 2], "relative_db": -12, "sensitivity": 0.5, "emitted": 2, "overlap": 1889, "harmony_hits": 1524, "both_hits": 1432, "line_f1": 0.8611}
+{"song": "vbp", "channels": [1, 2], "relative_db": -18, "sensitivity": 0.5, "emitted": 2, "overlap": 1889, "harmony_hits": 527, "both_hits": 496, "line_f1": 0.509}
+{"song": "vbp", "channels": [3, 4], "relative_db": 0, "sensitivity": 0.5, "emitted": 3, "overlap": 1695, "harmony_hits": 1518, "both_hits": 1282, "line_f1": 0.8169}
+{"song": "vbp", "channels": [3, 4], "relative_db": -6, "sensitivity": 0.5, "emitted": 3, "overlap": 1695, "harmony_hits": 1368, "both_hits": 1218, "line_f1": 0.8142}
+{"song": "vbp", "channels": [3, 4], "relative_db": -12, "sensitivity": 0.5, "emitted": 2, "overlap": 1695, "harmony_hits": 537, "both_hits": 488, "line_f1": 0.5591}
+{"song": "vbp", "channels": [3, 4], "relative_db": -18, "sensitivity": 0.5, "emitted": 1, "overlap": 1695, "harmony_hits": 6, "both_hits": 0, "line_f1": 0.5827}
+{"song": "ejb2", "channels": [1, 2], "relative_db": 0, "sensitivity": 0.5, "emitted": 2, "overlap": 1599, "harmony_hits": 1318, "both_hits": 1080, "line_f1": 0.7768}
+{"song": "ejb2", "channels": [1, 2], "relative_db": -6, "sensitivity": 0.5, "emitted": 2, "overlap": 1599, "harmony_hits": 1274, "both_hits": 1048, "line_f1": 0.7821}
+{"song": "ejb2", "channels": [1, 2], "relative_db": -12, "sensitivity": 0.5, "emitted": 2, "overlap": 1599, "harmony_hits": 1085, "both_hits": 913, "line_f1": 0.7444}
+{"song": "ejb2", "channels": [1, 2], "relative_db": -18, "sensitivity": 0.5, "emitted": 2, "overlap": 1599, "harmony_hits": 215, "both_hits": 171, "line_f1": 0.5567}
+{"song": "ejb2", "channels": [3, 4], "relative_db": 0, "sensitivity": 0.5, "emitted": 2, "overlap": 1416, "harmony_hits": 943, "both_hits": 732, "line_f1": 0.6777}
+{"song": "ejb2", "channels": [3, 4], "relative_db": -6, "sensitivity": 0.5, "emitted": 2, "overlap": 1416, "harmony_hits": 793, "both_hits": 649, "line_f1": 0.6748}
+{"song": "ejb2", "channels": [3, 4], "relative_db": -12, "sensitivity": 0.5, "emitted": 2, "overlap": 1416, "harmony_hits": 403, "both_hits": 338, "line_f1": 0.6117}
+{"song": "ejb2", "channels": [3, 4], "relative_db": -18, "sensitivity": 0.5, "emitted": 1, "overlap": 1416, "harmony_hits": 3, "both_hits": 0, "line_f1": 0.5295}

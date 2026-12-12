@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline';">
+<title>Polytrack · 分轨试听</title>
+<style>
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+:root {
+  --bg:#151718; --surface:#212426; --line:#3b4040; --muted:#a9afad;
+  --ink:#f4efe5; --accent:#fc927e; --gold:#f5c573; --left:300px; --row:clamp(42px,5.3vh,55px);
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+body {margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main {max-width:1590px; margin:auto; padding:clamp(16px,3vw,42px) 3vw}
+header,.wrap,.items,.switch,.row,.tag,.deck,.tools {display:flex; align-items:center}
+header,.wrap,.tag,.tools {justify-content:space-between; gap:12px}
+header {margin:0 0 20px}
+header>div:first-child {min-width:0}
+header span {white-space:nowrap; color:var(--muted); font-variant-numeric:tabular-nums}
+.kicker {display:flex; gap:9px; align-items:center; color:var(--accent); letter-spacing:.17em; font-size:11px; font-weight:700; margin-bottom:6px}
+h1 {font:700 clamp(23px,2.5vw,36px)/1.3 "Hiragino Mincho ProN","Songti SC",serif; margin:0; overflow-wrap:anywhere}
+button,select {font:inherit; line-height:1; color:inherit; padding:9px 11px; border-radius:6px; background:#2a2e30; border:1px solid #434747; cursor:pointer; white-space:nowrap}
+button:hover,select:hover {background:#424746}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--gold); outline-offset:2px}
+button:disabled {opacity:.5; cursor:default}
+button[aria-pressed=true] {color:#241e1b; background:var(--accent); border-color:transparent}
+.items {gap:9px}
+.items,.wrap,.tools,.deck {flex-wrap:wrap}
+.deck {background:var(--surface); border:1px solid var(--line); border-radius:12px; gap:clamp(12px,2vw,36px); padding:14px}
+.deck .items:last-child {margin-left:auto}
+#back {display:inline-flex; padding:6px; border:0; background:none}
+#play {width:48px; height:48px; display:grid; place-items:center; border:none; background:var(--accent); border-radius:50%; color:#211c1b}
+#play:hover {background:#ffb5a6}
+.switch {padding:3px; border-radius:8px; background:#121414}
+.switch button {background:none; border:none; color:#babfbd; border-radius:5px}
+.switch button[aria-pressed=true] {background:var(--ink); color:#252927}
+.switch button:hover {box-shadow:inset 0 0 0 1px #b8b2ae}
+#clock {font:600 21px var(--mono); letter-spacing:-.05em}
+small,#status,.help,footer,output,.tag {color:var(--muted); font-size:12px}
+output {font-family:var(--mono)}
+#beat {min-width:8em; text-align:center; color:var(--gold); font:600 15px var(--mono)}
+input {margin:0; accent-color:var(--accent); cursor:pointer}
+#seek {display:block; width:100%; margin:10px 0}
+#volume {width:94px}
+.tools {font-size:13px; margin:12px 0}
+.tools .items {gap:7px}
+#loop[aria-pressed=true] {background:var(--gold)}
+#selection {font:12px var(--mono); margin-left:3px; color:var(--gold)}
+#status.error {color:var(--accent)}
+.roll {display:grid; grid-template-columns:var(--left) minmax(0,1fr); background:#191c1e; border:1px solid #474b4c; border-radius:11px; overflow:hidden}
+#list {background:var(--surface); border-right:1px solid var(--line)}
+.tag,.row {padding:0 11px; border-bottom:1px solid #383b3c}
+.tag {height:39px; background:#262a2c}
+.tag span+span {font-size:11px}
+.row {height:var(--row); gap:5px; --tint:var(--accent)}
+.name {flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:13px; padding-left:7px; border-left:3px solid var(--tint)}
+.dim .name {opacity:.45}
+.row button,.fixed {font:600 12px var(--mono); border-radius:5px; padding:0; width:26px; height:26px; color:#cccfc9}
+.row button[aria-pressed=true] {background:var(--gold); color:#302419}
+.row .mute[aria-pressed=true] {background:var(--accent); color:#302419}
+.row .source,.fixed {width:46px; font-size:11px}
+.row .source {border-color:#636963}
+.row .source[aria-pressed=true] {background:#384b46; color:#a5ecce; border-color:#597d72}
+.fixed {display:grid; place-items:center; color:#939996; font-weight:400}
+.row input {width:60px; accent-color:var(--tint)}
+#chart {position:relative; touch-action:pan-y; cursor:crosshair; user-select:none}
+canvas {display:block; height:var(--row); width:100%; border-bottom:1px solid #333738}
+#axis {height:39px; background:#232729}
+#range,#needle,#hover {position:absolute; pointer-events:none; inset:0 auto 0 0}
+#range {background:#ecb25f12; border-inline:1px solid #f4ca7a95}
+#needle {width:1px; background:var(--accent); box-shadow:0 0 5px #ff755470}
+#needle:before {content:""; position:absolute; left:-4px; border:5px solid transparent; border-top:7px solid var(--accent)}
+#hover {width:1px; background:#d3d6d680}
+#tip {position:absolute; background:var(--ink); color:#172120; font-size:12px; padding:4px 7px; border-radius:4px; box-shadow:0 3px 8px #0005; overflow-wrap:anywhere; width:max-content}
+.help {margin-top:13px}
+kbd {display:inline-block; font:600 11px var(--mono); padding:1px 5px; color:var(--ink); border:1px solid #595c5c; border-radius:4px}
+footer {margin-top:12px; line-height:1.8}
+@media(max-width:1100px) {
+  :root {--left:272px}
+  .deck {gap:12px; font-size:13px}
+  .row {padding:0 6px; gap:4px}
+  .row input {width:49px}
+  #volume {width:70px}
+}
+@media(max-width:890px) {
+  :root {--left:211px}
+  .deck {justify-content:space-between}
+  .deck > .items:last-child {width:100%; justify-content:space-between}
+  .row input,.help .keys,.tag span+span {display:none}
+  .tag:after {content:"音源　 S / M"}
+  .row .name {font-size:12px}
+  .row .source,.fixed {width:41px}
+  #volume {width:80px}
+}
+@media(max-width:640px) {
+  :root {--left:134px; --row:64px}
+  main {padding:16px 10px}
+  header {margin-bottom:13px}
+  header .items {display:grid; gap:1px; text-align:right; font-size:12px}
+  .kicker {font-size:10px}
+  .deck {padding:11px; gap:9px}
+  .deck .items {gap:6px}
+  .deck button,.tools button {padding:8px 7px}
+  #clock {font-size:18px}
+  #beat {min-width:0; margin-left:auto; font-size:12px}
+  #play {width:40px; height:40px}
+  #back {padding:3px}
+  #volume {width:60px}
+  .tag {padding:0 6px; font-size:11px}
+  .tag:after {content:"音源 / 独奏 / 静音"; font-size:10px}
+  .row {flex-wrap:wrap; justify-content:space-between; align-content:center}
+  .name {flex-basis:100%; line-height:1.2}
+  .row button {width:29px; height:29px}
+  .row .source,.fixed {width:45px}
+  .tools {gap:7px; font-size:12px}
+  .tools .items {gap:4px}
+  #selection {font-size:11px}
+}
+@media(max-width:440px) {
+  #level,.deck .items:first-child small {display:none}
+  #beat {font-size:11px}
+  .tag {gap:3px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="kicker"><svg width="26" height="19" viewBox="0 0 26 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 8v4m5-9v12m6-13v15m6-11v8m5-6v3"/></svg>POLYTRACK　/　分轨试听</div>
+    <h1 id="title"></h1>
+  </div>
+  <div class="items"><span id="tempo"></span><span id="count"></span></div>
+</header>
+<div class="deck">
+  <div class="items">
+    <button id="back" title="回到开头" aria-label="回到开头"><svg width="17" height="17" fill="currentColor" viewBox="0 0 20 20"><path d="M3 3h2v14H3zM16 4 7 10l9 6z"/></svg></button>
+    <button id="play" title="播放" aria-label="播放" disabled><svg width="23" height="23" fill="currentColor" viewBox="0 0 20 20"><path id="icon" d="M6 3L17 10 6 17Z"/></svg></button>
+    <span id="clock">0:00</span><small id="total"></small>
+  </div>
+  <span id="beat"></span>
+  <div class="items">
+    <div class="switch">
+      <button id="ref">原曲</button><button id="mix">当前分轨</button>
+    </div>
+    <label>速度
+      <select id="rate" title="调整速度会同时改变音高">
+        <option value=".5">0.5×</option><option value=".75">0.75×</option>
+        <option selected value="1">1×</option><option value="1.25">1.25×</option>
+      </select>
+    </label>
+    <label class="items" id="level">总音量<input id="volume" type="range" min="0" max="125" value="90"></label>
+  </div>
+</div>
+<input type="range" aria-label="播放位置" id="seek" min="0" step=".005" value="0">
+<div class="tools">
+  <div class="items">
+    <button id="loop" title="循环选区，尚未选择时循环全曲">循环</button>
+    <button id="setA" title="当前位置设为起点">设 A</button>
+    <button id="setB" title="当前位置设为终点">设 B</button>
+    <button id="zoom">放大选区</button>
+    <button id="clear">清除选区</button>
+    <span id="selection"></span>
+  </div>
+  <div class="items">
+    <button id="stems" title="可切换的音轨都用分离音频">用分离音</button>
+    <button id="midi" title="全部切换到合成音色">用 MIDI</button>
+    <button id="reset">恢复全轨</button>
+  </div>
+</div>
+<div class="roll">
+  <div id="list"><div class="tag"><span>声部</span><span>音源　独奏 / 静音　音量</span></div></div>
+  <div id="chart">
+    <canvas id="axis"></canvas>
+    <div hidden id="range"></div>
+    <div id="needle"></div>
+    <div hidden id="hover"><span id="tip"></span></div>
+  </div>
+</div>
+<div class="wrap help">
+  <span><kbd>S</kbd> 独奏，可多选　<kbd>M</kbd> 静音　点音符图定位，拖动选区循环</span>
+  <span id="status" role="status">正在准备音频…</span>
+  <span class="keys"><kbd>空格</kbd> 播放或暂停　<kbd>←</kbd> <kbd>→</kbd> 向前或向后一拍</span>
+</div>
+<footer>
+  点击声部的音源按钮，可在 MIDI 和分离音频之间切换。灰色的 MIDI 标记表示该轨只有合成试听。<br>
+  人声按旋律线分轨，分离音可能串音。每行按自身音域显示音符。拍点为估算值，变速时音高随之变化。
+</footer>
+</main>
+<script type="application/json" id="session">__SESSION__</script>
+<!-- AUDIO -->
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const session = JSON.parse($('session').textContent);
+$('session').remove();
+const {tracks, duration, bpm, beat0, sr} = session;
+const reference = {};
+const channels = [...tracks, reference];
+const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+const beat = 60 / bpm;
+const colors = ['#ff917d','#f7bf76','#ecc6ee','#9bc5e3','#79cebb','#cec791','#a49dda','#8cd0e6'];
+const fmt = (t, digits=0) => {
+  const v = Math.floor(t * 10 ** digits + 1e-8) / 10 ** digits;
+  return Math.floor(v/60) + ':' + (v%60).toFixed(digits).padStart(digits ? 3+digits : 2,'0');
+};
+const press = (b, on) => b.setAttribute('aria-pressed', String(on));
+$('title').textContent = session.title;
+document.title = session.title + ' · Polytrack';
+$('count').textContent = tracks.length + ' 条分轨';
+$('tempo').textContent = Number(bpm.toFixed(2)) + ' BPM';
+$('seek').max = duration;
+$('total').textContent = '/ ' + fmt(duration,1);
+let ctx, master, playing = false, ready = false, changing = false;
+let base = 0, origin = 0, speed = 1, animation = 0;
+let looping = false, a = 0, b = duration, zoom = false;
+let original = !tracks.length;
+const area = $('chart');
+
+function addTrack(t, i) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.dataset.id = t.id;
+  t.color = colors[i%colors.length];
+  row.style.setProperty('--tint', t.color);
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = t.label;
+  name.title = t.label + ' · ' + t.notes.length + ' 个音符';
+  row.append(name);
+  const source = document.createElement(t.recorded ? 'button' : 'span');
+  source.className = t.recorded ? 'source' : 'fixed';
+  source.textContent = 'MIDI';
+  if (t.recorded) {
+    source.setAttribute('aria-label', t.label + ' 切换音源');
+    source.onclick = () => switchSources([t], !t.stem);
+  }
+  row.append(source);
+  function button(letter, type, label) {
+    const el = document.createElement('button');
+    el.className = type;
+    el.textContent = letter;
+    el.title = t.label + ' · ' + label;
+    el.setAttribute('aria-label', el.title);
+    el.onclick = () => {
+      original = false;
+      t[type] = !t[type];
+      if (t[type]) t[type==='solo' ? 'mute' : 'solo'] = false;
+      route();
+    };
+    row.append(el);
+    return el;
+  }
+  const soloButton = button('S','solo','独奏');
+  const muteButton = button('M','mute','静音');
+  const volume = document.createElement('input');
+  volume.type = 'range';
+  volume.min = 0; volume.max = 150; volume.value = 100;
+  volume.setAttribute('aria-label', t.label + ' 音量');
+  volume.oninput = () => {
+    volume.title = volume.value + '%';
+    original = false; route();
+  };
+  row.append(volume);
+  $('list').append(row);
+  const canvas = document.createElement('canvas');
+  area.append(canvas);
+  Object.assign(t, {row, i, canvas, source, soloButton, muteButton, volume,
+                    mute:false, solo:false, stem:false});
+}
+tracks.forEach(addTrack);
+if (!tracks.some(t=>t.recorded)) $('midi').hidden = $('stems').hidden = true;
+if (!tracks.length) $('mix').disabled = $('reset').disabled = true;
+
+function route() {
+  const solo = tracks.some(t=>t.solo);
+  let count = 0;
+  for (const t of tracks) {
+    const on = !t.mute && (!solo || t.solo) && +t.volume.value > 0;
+    t.row.classList.toggle('dim', !on);
+    t.canvas.style.opacity = on ? 1 : .24;
+    t.source.textContent = t.stem ? '分离音' : 'MIDI';
+    if (t.recorded) {
+      press(t.source, t.stem);
+      t.source.title = t.stem ? '切换到 MIDI' : '切换到分离音频';
+    }
+    press(t.soloButton,t.solo);
+    press(t.muteButton,t.mute);
+    if (on) count++;
+    if (ready) t.gain.gain.setTargetAtTime(on && !original ? t.volume.value/100 : 0,ctx.currentTime,.006);
+  }
+  press($('ref'), original);
+  press($('mix'), !original);
+  if (!ready || changing) return;
+  reference.gain.gain.setTargetAtTime(original ? 1 : 0,ctx.currentTime,.006);
+  $('status').textContent = original ? '原曲试听' : !count ? '全部静音' :
+    (solo ? '独奏 ' : '混合 ') + count + ' / ' + tracks.length + ' 轨';
+}
+
+function clock() {
+  if (!playing) return base;
+  const at = base + Math.max(0,ctx.currentTime-origin)*speed;
+  if (looping && at>=b) return a + (at-a)%(b-a);
+  return Math.min(at,duration);
+}
+function sourceFor(t, buffer) {
+  const node = ctx.createBufferSource();
+  node.buffer = buffer;
+  node.playbackRate.value = speed;
+  node.connect(t.gain);
+  if (looping) {
+    node.loop = true;
+    node.loopStart = a;
+    node.loopEnd = b;
+  }
+  return node;
+}
+function stopNodes() {
+  for (const t of channels) if (t.node) {
+    t.node.stop();
+    t.node.disconnect();
+    t.node = null;
+  }
+  cancelAnimationFrame(animation);
+}
+function refresh() {
+  const t = clock();
+  $('clock').textContent = fmt(t,1);
+  $('beat').textContent = t < beat0 ? '弱起' : '第 ' + (1+Math.floor((t-beat0)/beat)) + ' 拍';
+  $('seek').value = t;
+  $('needle').style.left = ratio(t)*100 + '%';
+  $('needle').hidden = zoom && (t < a || t > b);
+  if (playing && t>=duration) move(duration,false);
+  else if (playing) animation = requestAnimationFrame(refresh);
+}
+function move(t, run=playing) {
+  stopNodes();
+  if (looping && (t<a || t>=b)) t=a;
+  base = clamp(t,0,duration);
+  if (run && base===duration) base=0;
+  playing = run;
+  if (run) {
+    for (const ch of channels) ch.node = sourceFor(ch,ch.buffer);
+    origin = ctx.currentTime+.025;
+    for (const ch of channels) ch.node.start(origin,base);
+  }
+  $('play').title = run ? '暂停' : '播放';
+  $('play').setAttribute('aria-label',$('play').title);
+  $('icon').setAttribute('d', run ? 'M5 3h3v14H5zM12 3h3v14h-3z' : 'M6 3L17 10 6 17Z');
+  refresh();
+}
+function seek(t) {
+  if (t<a || t>b) {
+    looping = zoom = false;
+    paint();
+  }
+  move(t,playing && t<duration);
+}
+function decode(id) {
+  const encoded = $(id).textContent;
+  if (Uint8Array.fromBase64) return ctx.decodeAudioData(Uint8Array.fromBase64(encoded).buffer);
+  const binary = atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i=0; i<binary.length; i++) bytes[i]=binary.charCodeAt(i);
+  return ctx.decodeAudioData(bytes.buffer);
+}
+function busy(state) {
+  changing = state;
+  $('stems').disabled = $('midi').disabled = state;
+  for (const t of tracks) if (t.recorded) t.source.disabled = state;
+}
+async function switchSources(rows, stem) {
+  if (!ready || changing) return;
+  busy(true);
+  try {
+    $('status').textContent = '正在切换音源…';
+    // Keep only the selected audio buffer for each part. A replacement joins
+    // the same clock as its peers without stopping the currently playing song.
+    for (const t of rows) if (t.recorded && t.stem !== stem) {
+      const data = await decode((stem ? 'stem':'midi') + t.i);
+      if (playing) {
+        const node = sourceFor(t,data);
+        const join = Math.max(origin,ctx.currentTime+.015);
+        const pos = base+(join-origin)*speed;
+        const offset = looping && pos>=b ? a+(pos-a)%(b-a) : pos;
+        t.node.stop(join);
+        node.start(join,Math.min(offset,data.duration));
+        t.node = node;
+      }
+      t.buffer = data;
+      t.stem = stem;
+    }
+    original = false;
+    busy(false); route();
+  } catch (e) {
+    busy(false); route();
+    $('status').textContent = '音源切换失败，请重新载入';
+    console.error(e);
+  }
+}
+async function load() {
+  busy(true);
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    try {ctx = new Audio({sampleRate:sr})} catch {ctx = new Audio()}
+    master = ctx.createGain();
+    master.gain.value = $('volume').value/100;
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -6;
+    compressor.knee.value = 6;
+    compressor.ratio.value = 15;
+    compressor.attack.value = .002;
+    compressor.release.value = .10;
+    master.connect(compressor).connect(ctx.destination);
+    for (const [i,t] of channels.entries()) {
+      $('status').textContent = '正在准备音频　' + (i+1) + ' / ' + channels.length;
+      t.gain = ctx.createGain();
+      t.gain.gain.value = 0;
+      t.gain.connect(master);
+      t.buffer = await decode(t === reference ? 'reference' : 'midi'+i);
+    }
+    ready=true; busy(false); route(); $('play').disabled=false;
+  } catch (err) {
+    console.error(err);
+    $('status').className = 'error';
+    $('status').textContent = '音频解码失败，请用桌面版 Chrome 或 Safari 打开。';
+  }
+}
+
+const ratio = time => zoom ? (time-a)/(b-a) : time/duration;
+function toTime(e) {
+  const rect = area.getBoundingClientRect();
+  const p = clamp((e.clientX-rect.left)/rect.width,0,1);
+  return zoom ? a+p*(b-a) : p*duration;
+}
+function graph(canvas, draw) {
+  const r = Math.min(2,devicePixelRatio || 1);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = Math.round(r*w);
+  canvas.height = Math.round(r*h);
+  const g = canvas.getContext('2d');
+  g.scale(r,r);
+  draw(g,w,h);
+}
+function range(start,end) {
+  $('range').hidden = zoom || (start===0 && end===duration);
+  $('range').style.left = 100*start/duration + '%';
+  $('range').style.width = 100*(end-start)/duration + '%';
+  $('selection').textContent = start===0 && end===duration ? '全曲' : fmt(start,2)+' – '+fmt(end,2);
+}
+function paint() {
+  press($('loop'),looping);
+  press($('zoom'),zoom);
+  $('zoom').textContent = zoom ? '查看全曲':'放大选区';
+  $('zoom').disabled = $('clear').disabled = a===0 && b===duration;
+  range(a,b);
+  const left=zoom?a:0, right=zoom?b:duration;
+  const grid = [];
+  graph($('axis'),(g,w,h)=>{
+    const span=right-left;
+    const step=[.1,.25,.5,1,2,5,10,15,30,60,120,300,600,1200].find(x=>x*w/span>=60) || span;
+    g.font = '11px monospace';
+    g.fillStyle = '#bcc3c1';
+    for (let t=Math.ceil(left/step)*step; t<right; t+=step) {
+      const x = w*ratio(t);
+      const s = fmt(t, step<1 ? 2 : 0);
+      if (x+g.measureText(s).width+6 < w) g.fillText(s,x+4,16);
+      g.fillRect(x,22,1,7);
+    }
+    const stride = Math.max(1,2**Math.ceil(Math.log2(9*span/w/beat)));
+    for (let i=Math.ceil((left-beat0)/beat/stride)*stride; w>0 && beat0+i*beat<right; i+=stride) {
+      const x=Math.floor(w*ratio(beat0+i*beat));
+      grid.push(x);
+      g.fillStyle='#b19471'; g.fillRect(x,33,1,4);
+    }
+  });
+  for (const t of tracks) graph(t.canvas,(g,w,h)=>{
+    g.fillStyle = t.i%2?'#1c1f21':'#1a1d1f';
+    g.fillRect(0,0,w,h);
+    g.fillStyle = '#f1f3ea10';
+    for (const x of grid) g.fillRect(x,0,1,h);
+    let lo=127, hi=0;
+    for (const [p] of t.notes) {lo=Math.min(lo,p);hi=Math.max(hi,p)}
+    const center=(lo+hi)/2, scale=(h-10)/Math.max(8,hi-lo);
+    const thick=clamp(scale*.9,1.7,4.5);
+    g.fillStyle=t.color;
+    for (const [p,s,e,v] of t.notes) {
+      if (s>=right) break;
+      if (e<=left) continue;
+      const x = Math.max(0,w*ratio(s));
+      g.globalAlpha = Math.min(1,.52+v/165);
+      g.fillRect(x,(h-thick)/2-(p-center)*scale,Math.max(1.4,Math.min(w,w*ratio(e))-x-.7),thick);
+    }
+  });
+  $('hover').hidden = true;
+  if (!playing) refresh();
+}
+function select(start,end,on) {
+  const pos=clock();
+  a=clamp(start,0,duration); b=clamp(end,0,duration);
+  if (b-a<.04) {a=0;b=duration}
+  looping=on;
+  zoom=false;
+  paint();
+  move(pos);
+}
+let drag=null;
+area.onpointerdown = e => {
+  if (!e.isPrimary || e.button!==0) return;
+  area.setPointerCapture(e.pointerId);
+  drag = {x:e.clientX,t:toTime(e)};
+  $('hover').hidden=true;
+};
+area.onpointercancel = () => {drag=null;range(a,b)};
+area.onpointerup = e => {
+  if (!drag || !e.isPrimary) return;
+  const t=toTime(e);
+  if (Math.abs(e.clientX-drag.x)>4 && Math.abs(t-drag.t)>.04)
+    select(Math.min(t,drag.t),Math.max(t,drag.t),true);
+  else {range(a,b);seek(t)}
+  drag=null;
+};
+const pitches = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+area.onpointermove = e => {
+  const t=toTime(e);
+  if (drag) {range(Math.min(drag.t,t),Math.max(drag.t,t));return}
+  if (e.pointerType==='touch') return;
+  const row = tracks.find(r=>r.canvas===e.target);
+  const notes = row ? row.notes.filter(n=>n[1]<=t && n[2]>t).map(([p])=>
+    row.ch===9 ? 'GM '+p : pitches[p%12]+(Math.floor(p/12)-1)) : [];
+  const x=ratio(t)*area.clientWidth;
+  $('hover').hidden=false;
+  $('hover').style.left=x+'px';
+  const tip=$('tip');
+  tip.textContent = [fmt(t,2),row?.label,...new Set(notes)].filter(Boolean).join('　');
+  tip.style.maxWidth = (area.clientWidth-6)+'px';
+  tip.style.left = clamp(x+6,2,area.clientWidth-tip.offsetWidth-2)-x+'px';
+  tip.style.top = Math.max(4,e.clientY-area.getBoundingClientRect().top-tip.offsetHeight-8)+'px';
+};
+area.onpointerleave = () => $('hover').hidden=true;
+
+$('play').onclick = async () => {
+  await ctx.resume();
+  move(clock(),!playing);
+};
+$('back').onclick = () => seek(0);
+$('ref').onclick = () => {original=true;route()};
+$('mix').onclick = () => {original=false;route()};
+$('rate').onchange = e => {
+  const t=clock();
+  speed=+e.target.value;
+  move(t);
+};
+$('volume').oninput = e => {if (master) master.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,.01)};
+$('seek').oninput = e => seek(+e.target.value);
+$('setA').onclick = () => {const t=clock();select(t,b>t+.04?b:duration,looping)};
+$('setB').onclick = () => {const t=clock();select(a<t-.04?a:0,t,true)};
+$('loop').onclick = () => {const t=clock();looping=!looping;paint();move(t)};
+$('clear').onclick = () => select(0,duration,false);
+$('zoom').onclick = () => {
+  const t=clock();
+  zoom=!zoom;
+  paint();
+  if (zoom && (t<a || t>=b)) move(a);
+};
+$('midi').onclick = () => switchSources(tracks,false);
+$('stems').onclick = () => switchSources(tracks,true);
+$('reset').onclick = () => {
+  original=false;
+  for (const t of tracks) {t.solo=t.mute=false;t.volume.value=100;t.volume.title='100%'}
+  route();
+};
+window.addEventListener('resize',paint);
+document.addEventListener('keydown',e=>{
+  if (e.altKey||e.metaKey||e.ctrlKey||['INPUT','SELECT'].includes(e.target.tagName)) return;
+  if (e.code==='Space' && e.target.tagName!=='BUTTON') {
+    e.preventDefault();
+    if (!e.repeat) $('play').click();
+  } else if (e.key==='ArrowRight' || e.key==='ArrowLeft') {
+    e.preventDefault(); seek(clock()+(e.key==='ArrowRight'?beat:-beat));
+  }
+});
+paint();
+route();
+load();
+</script>
+</body>
+</html>

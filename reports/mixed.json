@@ -1,0 +1,162 @@
+[
+  {
+    "case": "science",
+    "seconds": 38,
+    "bpm": 188.0,
+    "voices": 3,
+    "events": 2316,
+    "tracks": {
+      "voice_1": 99,
+      "voice_2": 122,
+      "voice_3": 129,
+      "piano_high": 294,
+      "piano_low": 324,
+      "guitar": 385,
+      "other": 512,
+      "bass": 164,
+      "kick": 120,
+      "snare": 82,
+      "hats": 85
+    }
+  },
+  {
+    "case": "mystery",
+    "seconds": 44,
+    "bpm": 173.0,
+    "voices": 3,
+    "events": 1965,
+    "tracks": {
+      "voice_1": 44,
+      "voice_2": 75,
+      "voice_3": 208,
+      "piano_high": 248,
+      "piano_low": 324,
+      "guitar": 448,
+      "other": 299,
+      "bass": 109,
+      "kick": 84,
+      "snare": 51,
+      "hats": 75
+    }
+  },
+  {
+    "case": "maid",
+    "seconds": 46,
+    "bpm": 176.0,
+    "voices": 3,
+    "events": 1782,
+    "tracks": {
+      "voice_1": 85,
+      "voice_2": 136,
+      "voice_3": 96,
+      "piano_high": 431,
+      "piano_low": 307,
+      "other": 205,
+      "bass": 148,
+      "kick": 118,
+      "snare": 131,
+      "hats": 125
+    }
+  },
+  {
+    "case": "pop",
+    "seconds": 46,
+    "bpm": 135.0,
+    "voices": 0,
+    "events": 1524,
+    "tracks": {
+      "piano_high": 73,
+      "piano_low": 344,
+      "guitar": 371,
+      "other": 434,
+      "bass": 93,
+      "kick": 77,
+      "snare": 29,
+      "hats": 102,
+      "cymbals": 1
+    }
+  },
+  {
+    "case": "study60",
+    "seconds": 32,
+    "bpm": 180.0,
+    "voices": 1,
+    "events": 463,
+    "tracks": {
+      "voice_1": 22,
+      "piano_high": 26,
+      "piano_low": 109,
+      "guitar": 110,
+      "bass": 107,
+      "kick": 33,
+      "snare": 28,
+      "hats": 28
+    }
+  },
+  {
+    "case": "study61",
+    "seconds": 32,
+    "bpm": 180.0,
+    "voices": 1,
+    "events": 605,
+    "tracks": {
+      "voice_1": 23,
+      "piano_high": 36,
+      "piano_low": 143,
+      "guitar": 87,
+      "other": 116,
+      "bass": 111,
+      "kick": 31,
+      "snare": 27,
+      "hats": 31
+    }
+  },
+  {
+    "case": "study62",
+    "seconds": 32,
+    "bpm": 180.0,
+    "voices": 1,
+    "events": 450,
+    "tracks": {
+      "voice_1": 36,
+      "guitar": 93,
+      "other": 197,
+      "bass": 47,
+      "kick": 27,
+      "snare": 26,
+      "hats": 24
+    }
+  },
+  {
+    "case": "study63",
+    "seconds": 32,
+    "bpm": 180.0,
+    "voices": 1,
+    "events": 413,
+    "tracks": {
+      "voice_1": 37,
+      "guitar": 104,
+      "other": 86,
+      "bass": 92,
+      "kick": 22,
+      "snare": 37,
+      "hats": 35
+    }
+  },
+  {
+    "case": "study64",
+    "seconds": 32,
+    "bpm": 180.0,
+    "voices": 1,
+    "events": 433,
+    "tracks": {
+      "voice_1": 71,
+      "guitar": 72,
+      "other": 169,
+      "bass": 46,
+      "kick": 23,
+      "snare": 19,
+      "hats": 33
+    }
+  }
+]

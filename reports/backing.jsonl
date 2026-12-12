@@ -1,0 +1,4 @@
+{"song": "hcb", "backing": "percussion", "emitted": 4, "precision": 0.8141, "recall": 0.6172, "set_f1": 0.7021, "line_f1": 0.6539, "count_accuracy": 0.3185, "extra_rate": 0.0771, "ref_polyphony": 2.9704, "predicted_polyphony": 2.2518}
+{"song": "ysm", "backing": "percussion", "emitted": 4, "precision": 0.7445, "recall": 0.6232, "set_f1": 0.6785, "line_f1": 0.5526, "count_accuracy": 0.6271, "extra_rate": 0.0852, "ref_polyphony": 1.7951, "predicted_polyphony": 1.5026}
+{"song": "vbp", "backing": "percussion", "emitted": 4, "precision": 0.879, "recall": 0.7283, "set_f1": 0.7966, "line_f1": 0.5883, "count_accuracy": 0.4498, "extra_rate": 0.0484, "ref_polyphony": 3.2551, "predicted_polyphony": 2.697}
+{"song": "ejb2", "backing": "percussion", "emitted": 4, "precision": 0.7939, "recall": 0.521, "set_f1": 0.6292, "line_f1": 0.5752, "count_accuracy": 0.3014, "extra_rate": 0.0434, "ref_polyphony": 2.8945, "predicted_polyphony": 1.8995}

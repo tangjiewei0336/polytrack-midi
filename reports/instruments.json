@@ -1,0 +1,127 @@
+[
+  {
+    "case": 1,
+    "reference_bpm": 120.0,
+    "estimated_bpm": 120.0,
+    "tempo_within_2_percent": true,
+    "tempo_with_octaves": true,
+    "bass": {
+      "reference": 100,
+      "predicted": 83,
+      "matches": 70,
+      "f1": 0.765
+    },
+    "drums": {
+      "reference": 220,
+      "predicted": 110,
+      "matches": 20,
+      "f1": 0.1212
+    },
+    "drum_families": {
+      "reference": 220,
+      "predicted": 110,
+      "matches": 100,
+      "f1": 0.6061
+    }
+  },
+  {
+    "case": 2,
+    "reference_bpm": 116.0,
+    "estimated_bpm": 116.0,
+    "tempo_within_2_percent": true,
+    "tempo_with_octaves": true,
+    "bass": {
+      "reference": 68,
+      "predicted": 94,
+      "matches": 41,
+      "f1": 0.5062
+    },
+    "drums": {
+      "reference": 414,
+      "predicted": 172,
+      "matches": 38,
+      "f1": 0.1297
+    },
+    "drum_families": {
+      "reference": 414,
+      "predicted": 172,
+      "matches": 124,
+      "f1": 0.4232
+    }
+  },
+  {
+    "case": 3,
+    "reference_bpm": 113.0,
+    "estimated_bpm": 113.0,
+    "tempo_within_2_percent": true,
+    "tempo_with_octaves": true,
+    "bass": {
+      "reference": 85,
+      "predicted": 140,
+      "matches": 0,
+      "f1": 0.0
+    },
+    "drums": {
+      "reference": 159,
+      "predicted": 70,
+      "matches": 5,
+      "f1": 0.0437
+    },
+    "drum_families": {
+      "reference": 159,
+      "predicted": 70,
+      "matches": 70,
+      "f1": 0.6114
+    }
+  },
+  {
+    "case": 4,
+    "reference_bpm": 186.0,
+    "estimated_bpm": 186.0,
+    "tempo_within_2_percent": true,
+    "tempo_with_octaves": true,
+    "bass": {
+      "reference": 62,
+      "predicted": 63,
+      "matches": 1,
+      "f1": 0.016
+    },
+    "drums": {
+      "reference": 186,
+      "predicted": 155,
+      "matches": 124,
+      "f1": 0.7273
+    },
+    "drum_families": {
+      "reference": 186,
+      "predicted": 155,
+      "matches": 155,
+      "f1": 0.9091
+    }
+  },
+  {
+    "case": 5,
+    "reference_bpm": 85.0,
+    "estimated_bpm": 170.0,
+    "tempo_within_2_percent": false,
+    "tempo_with_octaves": true,
+    "bass": {
+      "reference": 34,
+      "predicted": 59,
+      "matches": 18,
+      "f1": 0.3871
+    },
+    "drums": {
+      "reference": 212,
+      "predicted": 99,
+      "matches": 64,
+      "f1": 0.4116
+    },
+    "drum_families": {
+      "reference": 212,
+      "predicted": 99,
+      "matches": 78,
+      "f1": 0.5016
+    }
+  }
+]
